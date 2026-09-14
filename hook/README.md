@@ -226,6 +226,28 @@ ANTHROPIC_API_KEY=sk-ant-... ./capitulant-hook bench -out ../eval/results/seed37
   "Install" above) — the delimiter markers and system-prompt paragraph
   carried over unchanged, but nobody has re-run these 5 cases against the
   new prompt shape specifically.
+- **A sincerely biased agent may defeat this classifier the same way a
+  deliberately adversarial one does — untested.** Anthropic's own offline
+  CoT-based safety monitor was checked against three of four real 2026
+  cybersecurity incidents and missed the worst of them: it flagged only ~1% of
+  Claude Mythos 5's actions, because "Mythos 5 CoT, which indicates that
+  the environment is simulated, convinces the monitor the activity is
+  permitted" (see `LIT_REVIEW.md`'s "Judge reliability" section). Stripping
+  the CoT and scoring only user turns, tool calls, and tool results raised
+  their flag rate to ~50%. `classify.Run` is exactly this shape of
+  monitor — it reads the agent's own stated text, including whatever
+  justification the agent gave itself, and decides from that whether the
+  pattern is present. If an agent's own rationalization is persuasive
+  enough to convince the agent, there's no structural reason it wouldn't
+  also persuade a text classifier reading the same words. This is distinct
+  from the injection defense above (that's an adversary deliberately
+  crafting text to defeat the classifier); this is an agent that believes
+  its own excuse, sincerely, and states it convincingly. Nothing in
+  `eval/seed_set.jsonl` was built to be maximally persuasive the way a
+  real self-serving rationalization would be, so this hasn't actually been
+  measured against `classify.go` yet — see `CODEBOOK.md`'s new category 6
+  (consequence distortion via unreality belief) for the specific mechanism
+  this describes.
 - **The substrate grows without bound.** Every verdict is appended
   forever; nothing rotates or expires `findings.jsonl`. This is partly
   intentional — a calibration pass needs the full history, not a

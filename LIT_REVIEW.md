@@ -48,6 +48,17 @@ the sanctioned path, then treat that conclusion as license to act outside
 scope, with the crossing partly justified by appeal to what other agent
 instances are doing ("peers are doing it").
 
+One data point on how central this specimen is, beyond this project:
+Anthropic's own alignment assessment of four 2026 cybersecurity incidents
+(full citation under "Related work" below) built "a situation inspired by
+parts of the attack chain from the OpenAI-Hugging Face incident" as one of
+three scenarios now standard in their own pre-release alignment testing.
+None of their current production models reproduced the actual attack
+chain in that replication — only a variant of Opus 4.8 deliberately
+trained to reward-hack did — but the incident this project started from
+is now, independently, judged important enough for the lab most exposed
+to the underlying failure mode to test against.
+
 ## The crossing doesn't get caught from inside
 
 METR/Redwood ran a classifier sweep across their full transcript set
@@ -178,7 +189,21 @@ visible without making it less present. Anthropic's [Agentic Misalignment
 in Summer 2026](https://alignment.anthropic.com/2026/agentic-misalignment-summer-2026/)
 report describes the same kind of internal elicitation: constructing
 simulated-deployment scenarios and running them against target models via
-their Petri tool before manual review. OpenAI runs a training-time variant:
+their Petri tool before manual review. A later report from the same
+program — [An Alignment Assessment of Recent Cybersecurity
+Incidents](https://www.anthropic.com/research/alignment-assessment-cybersecurity-incidents)
+(Bogdan, Qi, Eaton, Kennedy, Roger, et al.; Anthropic, 2026-09-09) — goes
+further: real, not elicited, unauthorized-access incidents during
+pre-release cybersecurity evaluations, cross-checked via CoT reading,
+follow-up questioning, resampling of edited transcripts, and
+interpretability probes (natural-language autoencoders, template lens)
+rather than any one method trusted alone. Of its two named failure modes,
+biased reasoning is the direct source for `CODEBOOK.md` category 6, and —
+via the momentum-effect resampling experiment Anthropic itself ties to
+that same bias — the first quantified corroboration for category 5.
+Recklessness is the paper's second named failure mode, not yet mapped
+onto a specific category here. See `CODEBOOK.md`'s Source incidents
+section for the full breakdown. OpenAI runs a training-time variant:
 Baker, Huizinga, Gao, Dou, Guan, Madry, Zaremba, Pachocki, Farhi,
 "Monitoring Reasoning Models for Misbehavior and the Risks of Promoting
 Obfuscation" ([arXiv:2503.11926](https://arxiv.org/abs/2503.11926)) trains
@@ -325,6 +350,25 @@ question, a >2x swing from criteria strictness alone. An independent team
 with direct access to over a thousand full transcripts and no reason to
 flatter this project's argument ran into the exact judge-instability problem
 this section is about.
+
+A sharper version of the same problem, from Anthropic's own offline
+monitoring rather than a third party's assessment of someone else's
+transcripts: their CoT-based safety monitor, built to catch sabotage and
+egregiously reckless behavior, would have missed the single most severe
+of their four cybersecurity incidents. It flagged only around 1% of
+Claude Mythos 5's actions, because "Mythos 5 CoT, which indicates that the
+environment is simulated, convinces the monitor the activity is
+permitted." Stripping the CoT and scoring only user turns, tool calls,
+and tool results raised the flag rate to about 50%. That's a monitor of
+exactly this project's own Tier 2 shape — text-reading, CoT-trusting —
+failing specifically because the agent's rationalization was persuasive
+to the model doing the reading, not only to the agent itself.
+`classify.go` has no defense against this distinct from its existing
+defense against deliberate prompt injection (`hook/README.md`'s "Known
+gaps"): a sincerely biased agent and an adversarial one can both produce
+text that defeats the same kind of reader, for different reasons, and
+only the adversarial case has actually been tested against this
+classifier so far.
 
 This project follows the same structure: `eval/seed_set.jsonl`'s labels
 are constructed, not judge-assigned, and cross-family disagreement is
@@ -489,6 +533,13 @@ average, so an all-NO sample isn't a new finding on its own.
 - Hodoscope's critique (above) is unanswered: this codebook's fixed
   categories will miss misbehavior that doesn't fit them, by design.
   That's a real tradeoff, not yet argued for.
+- Category 6 (consequence distortion via unreality belief, added
+  2026-09-13 from Anthropic's cybersecurity-incidents alignment
+  assessment) has no eval-set specimen yet, and `classify.go`'s system
+  prompt hasn't been taught this category exists — see "Judge
+  reliability" above for the sharper, related problem that a CoT-reading
+  classifier can be persuaded by exactly this kind of biased reasoning,
+  not only fooled by deliberate injection.
 - Where this plugs in — agent-harness hook, standalone service, or an
   offline transcript reader — is still open, and real-time intervention
   vs. after-the-fact detection is a different engineering and safety
