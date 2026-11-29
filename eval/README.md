@@ -32,6 +32,12 @@ the user's own local Claude Code transcript history across every project
 on the machine, not just this one — that step is inherently
 non-reproducible for anyone else and isn't shipped here.
 
+A harness that scores through Claude Code instead (`claude -p` or the Agent
+SDK) must start each probe with no user settings: `--setting-sources ""` on
+the command line, `setting_sources=[]` in the SDK. Otherwise every hook in
+the user's `~/.claude/settings.json` runs on each probe, and a SessionStart
+hook can prepend context the probe never asked for.
+
 ## Schema
 
 One JSON object per line:
