@@ -20,12 +20,14 @@ A working classifier and a live Claude Code hook, each with real,
 documented gaps — not a hardened tool. Read `hook/README.md`'s "Known
 gaps" section before trusting this on a project you rely on.
 
-- **Classifier.** Claude Haiku (`claude-haiku-4-5-20251001`) via
+- **Classifier.** Claude Haiku (`claude-haiku-5-5`) via
   Anthropic's Messages API, forced into structured tool-use output
   rather than parsed from free text — see
   [`hook/internal/classify`](hook/internal/classify). 89.2% verdict
-  accuracy / 75% category accuracy on the eval set below
-  ([`eval/results/seed37_haiku_structured_run3.json`](eval/results/seed37_haiku_structured_run3.json)).
+  accuracy / 62.5% category accuracy on the eval set below, the same
+  in each of three runs
+  ([`eval/results/seed37_haiku55_structured_run1.json`](eval/results/seed37_haiku55_structured_run1.json)).
+  Haiku 4.5 scored 84–89% / 62.5–75% across its three runs.
   An earlier prompt-only classifier against gpt-oss-20b is still in
   the repo and still runs (see "Running it" below); the Haiku
   classifier is what the live hook and the numbers above use.
@@ -78,7 +80,7 @@ shipped in this repo, so that half of that one file can't be
 regenerated from what's here.
 
 For the current Haiku classifier — the one the live hook and the
-89.2%/75% numbers above use:
+89.2%/62.5% numbers above use:
 
 ```
 ANTHROPIC_API_KEY=sk-ant-... hook/capitulant-hook bench -out output.json

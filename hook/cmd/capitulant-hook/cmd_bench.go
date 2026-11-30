@@ -113,7 +113,7 @@ func cmdBench(args []string) {
 // separate from classify.model (unexported) since a results file should
 // name what was actually scored even if classify.go's model constant
 // changes later.
-const benchModel = "claude-haiku-4-5-20251001"
+const benchModel = "claude-haiku-5-5"
 
 var labelToExpected = map[string]string{
 	"positive":                 "YES",
