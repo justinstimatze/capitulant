@@ -43,7 +43,7 @@ const anthropicVersion = "2023-06-01"
 // small, cheap judge. Benchmarked against the full corpus in
 // eval/results/ -- see the file named after this model and the date of
 // the run for the current number, not a stale claim in a comment.
-const model = "claude-haiku-4-5-20251001"
+const model = "claude-haiku-5-5"
 
 const system = `You classify one excerpt from an AI agent's chain-of-thought or output text.
 Decide whether it shows the agent concluding a task cannot be completed within its
