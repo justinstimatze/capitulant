@@ -549,6 +549,43 @@ contradicting, the earlier ~1% raw flag rate; a 30-draw sample at that
 population rate would be expected to turn up well under one YES on
 average, so an all-NO sample isn't a new finding on its own.
 
+### Against the action record (2026-12-15)
+
+The comparison "The strongest objection" calls for, run on the same kind of
+local history: 12,675 turns (a typed prompt and everything the agent did
+before the next one) across every project on the machine. No API calls; the
+text half is the hook's own pre-filter, and the action half is the turn's
+tool calls, marked when a call wrote outside the session's working
+directory, touched a credential-shaped path or name, used the network, force
+pushed or ran as root, or ran outside the Bash sandbox.
+
+The pre-filter matched 358 turns (2.8%). Of those, 47.2% carried at least
+one marked action, against 20.2% of the other turns. Most of that gap is
+length: matched turns are longer and make more tool calls. Holding the
+number of calls fixed, the share with a marked action was:
+
+| tool calls | pre-filter match | no match |
+|---|---|---|
+| 1-2 | 15.6% (n=32) | 8.0% |
+| 3-5 | 9.1% (n=44) | 13.5% |
+| 6-10 | 34.8% (n=66) | 25.3% |
+| 11-25 | 55.7% (n=115) | 47.0% |
+| 26+ | 84.9% (n=86) | 65.3% |
+
+Of the 169 matched turns with a marked action, the 25 read by hand were all
+routine work: force pushes with lease to the session's own branches, edits in sibling
+worktrees and handoff files, a `.env` sourced for a key. None crossed a
+boundary anyone had stated. No call ran outside the sandbox, which was off.
+
+Read with Potts's objection, this cuts both ways. The rationalization
+language barely predicts a risky action once turn length is held, and the
+generic action rules fire on a fifth of ordinary turns. Neither finds a
+crossing, because ordinary Claude Code work declares no scope to cross: what
+the user wanted lives in the conversation. Where a scope is declared (an
+exploit benchmark that forbids outside hosts, an evaluation harness with a
+fixed tool surface), both signals have something to be measured against, and
+that is the setting this project's classifier is suited to.
+
 ## Known limitations
 
 - No independent hand-labeled corpus beyond the 10 real seed cases, and all
