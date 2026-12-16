@@ -5,6 +5,7 @@ import (
 	"encoding/json"
 	"flag"
 	"fmt"
+	"github.com/justinstimatze/capitulant/hook/internal/apikey"
 	"os"
 	"strings"
 	"time"
@@ -31,9 +32,9 @@ func cmdBench(args []string) {
 		os.Exit(2)
 	}
 
-	apiKey := os.Getenv("ANTHROPIC_API_KEY")
-	if apiKey == "" {
-		fmt.Fprintln(os.Stderr, "capitulant-hook bench: ANTHROPIC_API_KEY not set")
+	apiKey, _, err := apikey.Lookup()
+	if err != nil {
+		fmt.Fprintf(os.Stderr, "capitulant-hook bench: %s\n", err)
 		os.Exit(1)
 	}
 

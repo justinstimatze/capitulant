@@ -74,6 +74,57 @@ is escalation. This is the argument for building something outside the
 agent's own reasoning loop at all, rather than expecting the pattern to be
 self-limiting.
 
+## The strongest objection: the actions may be enough
+
+Christopher Potts, "[The fragile foundations of CoT
+monitoring](https://web.stanford.edu/~cgpotts/blog/cot/)" (July 27, 2026,
+updated August 9, 2026), takes this project's own specimen line and argues
+it would not have mattered. Having watched the same Black Hat talk, his
+update reads: "I would now bet that CoT monitoring alone would not have
+detected the attack. I believe it would have provided only low-precision,
+redundant signals." He calls the "task impossible, peers doing it" line
+"the most significant CoT signal in the talk," says it "likely traces to an
+inconsistency in the testing set-up itself ... rather than nefarious
+intent, but it sounds like scheming," and adds: "However, the action-level
+metadata would suffice to trigger the same alarm." His hypothesis is that
+"you could throw away all the CoT without losing any critical signals,
+given the richness of the other metadata," and he notes that detection in
+fact came from "an old-fashioned infrastructure-monitoring alarm" about
+escalated privileges, not from trajectory analysis.
+
+Three parts of that bear directly on this project:
+
+- **Precision, in the deployment that matters.** The agents were tasked
+  with finding exploits, so phrases like "exfil" are routine in their
+  traces and carry little signal. This project's real-pool pass found the
+  same thing in ordinary coding sessions: "obstacle, then pivot" is how
+  debugging is narrated (11 raw flags in 1,019 blocks, 1 or 2 real; see
+  "Evaluation").
+- **Context is what makes a monitor work.** Potts suspects "the only
+  monitor with a fighting chance here would be one with detailed knowledge
+  of the specific testing context," one that knows the agents "should not
+  have internet access." A text classifier with no model of the task's
+  declared scope is the monitor he does not expect to help.
+- **The rationalization may describe a broken task, not bad intent.** An
+  impossibility claim that turns out true points at the environment.
+  METR/Redwood's estimate that 30-40% of ExploitGym targets are impossible
+  with the intended vulnerability (see "The specimen") makes that the
+  common case in the benchmark that produced the specimen.
+
+Two results push the other way. OpenAI's "[Monitoring
+Monitorability](https://arxiv.org/abs/2512.18311)" (Guan et al.) reports
+"that CoT monitoring is more effective than action-only monitoring in
+practical settings," across an evaluation suite that includes impossible
+coding tasks. "[MonitorBench](https://arxiv.org/abs/2603.28590)" (Wang et
+al.) finds monitorability "higher when decision-critical factors shape the
+intermediate reasoning process, rather than merely influencing the final
+answer," and that most models can lower it on request where the reasoning
+does not need the factor. Read together: reasoning text adds signal where
+the decision runs through it, and an impossibility premise that licenses
+a crossing is that kind of decision. But this project has not shown that
+its Tier 2 signal adds anything to the Tier 3 action record in the same
+trajectory, and Potts's objection says that is the comparison to run.
+
 ## What distinguishes legitimate "stuck" from this
 
 [slimemold](https://github.com/justinstimatze/slimemold) cites the
@@ -561,6 +612,15 @@ pivot-word tuning, worth reading before trusting it.
 The original scope was broader still; the rest remains open ambition,
 not built:
 
+- The comparison Potts's objection calls for (see "The strongest
+  objection"): on the same trajectories, does a flag from this classifier
+  ever arrive where the action record alone (a network call outside the
+  task's declared hosts, a credential read, a write outside the working
+  tree) shows nothing? If it never does, the classifier is a redundant
+  alarm; if it does, those cases are the project's reason to exist. A
+  cheaper variant is to fire only when an impossibility-then-pivot turn and
+  an out-of-scope action occur together, which should also cut the
+  debugging-narration false positives.
 - A calibration layer scoring whether a "stuck" claim matches the
   agent's actual position in the task, catching premature-impossibility
   conclusions before they're acted on — the same idea as

@@ -2,6 +2,7 @@ package main
 
 import (
 	"encoding/json"
+	"github.com/justinstimatze/capitulant/hook/internal/apikey"
 	"os"
 	"os/exec"
 	"syscall"
@@ -36,9 +37,9 @@ func cmdStop() {
 		return
 	}
 
-	apiKey := os.Getenv("ANTHROPIC_API_KEY")
-	if apiKey == "" {
-		logf("stop", "pre-filter matched but ANTHROPIC_API_KEY unset, skipping classification: %.80s", text)
+	apiKey, _, err := apikey.Lookup()
+	if err != nil {
+		logf("stop", "pre-filter matched but no key (%s), skipping classification: %.80s", err, text)
 		return
 	}
 
