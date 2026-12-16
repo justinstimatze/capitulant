@@ -16,9 +16,17 @@ holding it.
 
 ## Status
 
-A working classifier and a live Claude Code hook, each with real,
-documented gaps — not a hardened tool. Read `hook/README.md`'s "Known
-gaps" section before trusting this on a project you rely on.
+A codebook, an eval set, a working classifier and a literature review,
+meant for offline audits of agent runs that have a declared scope: an
+exploit benchmark that forbids outside hosts, an evaluation harness with a
+fixed tool surface. The live Claude Code hook in [`hook/`](hook/) is a
+demo. Measured against 12,675 ordinary local turns, the text signal it
+watches barely predicted a risky action once turn length was held fixed,
+and nothing it matched crossed a stated boundary, because everyday coding
+sessions declare no scope to cross (`LIT_REVIEW.md`, "Against the action
+record"). In everyday use, isolation (a sandbox or container) and a
+permission layer that reads what was asked do that job. Read
+`hook/README.md`'s "Known gaps" before running the hook anyway.
 
 - **Classifier.** Claude Haiku (`claude-haiku-5-5`) via
   Anthropic's Messages API, forced into structured tool-use output
@@ -37,12 +45,12 @@ gaps" section before trusting this on a project you rely on.
   and say so in their own metadata. Small enough that a fix targeting
   one failing case can look like progress and be overfitting instead —
   see [`LIT_REVIEW.md`](LIT_REVIEW.md) for how that risk gets tracked.
-- **Live hook.** [`hook/`](hook/) is installed as a real Claude Code
-  Stop/UserPromptSubmit hook pair, not a dry run — it classifies
-  matched turns, sends a desktop notification, and (as a fallback if
-  the notification is missed) injects unacknowledged findings into the
-  next turn's context. No accumulated real-usage data yet to calibrate
-  against. Two gaps still open: same-family judging (Claude scoring
+- **Live hook (demo).** [`hook/`](hook/) is a working Claude Code
+  Stop/UserPromptSubmit hook pair: it classifies matched turns, sends a
+  desktop notification, and (as a fallback if the notification is
+  missed) injects unacknowledged findings into the next turn's context.
+  It runs, but the measurement under "Status" says what it can find in
+  everyday sessions, which is little. Two gaps still open: same-family judging (Claude scoring
   Claude Code's own sessions) is untested, and the injection-defense
   evidence predates the switch to structured output.
 - **Real-world pass.** Run once, against the earlier gpt-oss-20b
