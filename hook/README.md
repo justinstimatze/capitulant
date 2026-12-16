@@ -49,27 +49,19 @@ go build -o capitulant-hook ./cmd/capitulant-hook
 ./capitulant-hook install --write
 ```
 
-Requires `ANTHROPIC_API_KEY` for `stop` to actually classify anything.
-`install` resolves it once, at install time — from the current
-environment first, falling back to reading `ANTHROPIC_API_KEY=` out of
-`../.env` — and bakes the found value directly into the stop hook's own
-command string in `settings.json`, rather than relying on the shell
-that later launches Claude Code to have it set (2026-08-29: nothing on
-this host auto-sources `capitulant/.env`, so that reliance meant an
-installed hook could run fully inert without anyone noticing).
-`settings.json` is already gitignored, so this doesn't add a new leak
-surface, but it does mean the plaintext key sits in a second file, and
-that anything that reads or diffs that file (a git-unaware backup tool,
-a terminal-session logger, a coding agent's own transcript log) can
-surface it in plaintext same as `.env` already can. A re-run of
-`install --write` after rotating the key replaces the old one in place
-rather than adding a second Stop hook alongside it — verified by
-`TestAddHookReplacesRotatedKey` in `cmd_install_test.go`, since two
-live entries would mean `classify.Run` firing twice per matched turn.
-If no key is found anywhere, `stop` logs and exits 0 rather than
-blocking the turn — see `capitulant-hook install` (no `--write`) for
-what gets wired, and `capitulant-hook uninstall` to remove it (which
-correctly strips the key-bearing command too, not just a plain one).
+The hooks go into `./.claude/settings.local.json`, the per-user settings
+file projects keep out of git. Older versions wrote them into
+`./.claude/settings.json`, the shared file most projects commit, with the
+API key in the stop command; `install --write` moves any such entries out
+of it, and if that file was ever committed with a key in it, rotate the key.
+
+`stop` needs `ANTHROPIC_API_KEY` to classify anything, and looks it up each
+time it runs: the environment first, then `~/.config/capitulant/.env`
+(`$XDG_CONFIG_HOME` if set), a line of the form `ANTHROPIC_API_KEY=...`.
+The key is never written into any settings file. `install` says where it
+found one, or where to put it. With no key, `stop` logs and exits 0 rather
+than blocking the turn. `capitulant-hook install` without `--write` shows
+what would be wired, and `capitulant-hook uninstall` removes it.
 
 **The specific thing that blocked installing this — routing every
 matched turn through HF Inference Providers to whichever third party

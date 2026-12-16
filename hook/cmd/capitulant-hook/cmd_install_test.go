@@ -1,6 +1,11 @@
 package main
 
-import "testing"
+import (
+	"os"
+	"path/filepath"
+	"strings"
+	"testing"
+)
 
 func TestIsShellAssignment(t *testing.T) {
 	cases := map[string]bool{
@@ -132,5 +137,38 @@ func TestAddHookLeavesUnrelatedHooksAlone(t *testing.T) {
 	stop, _ := hooks["Stop"].([]any)
 	if len(stop) != 2 {
 		t.Fatalf("want the unrelated hook preserved plus capitulant's own, got %d entries: %+v", len(stop), stop)
+	}
+}
+
+// An install over an older one moves the hooks from the shared settings.json
+// into settings.local.json and leaves no key in either file.
+func TestInstallMovesHooksOutOfSharedSettings(t *testing.T) {
+	dir := t.TempDir()
+	shared := filepath.Join(dir, ".claude", "settings.json")
+	local := filepath.Join(dir, ".claude", "settings.local.json")
+	os.MkdirAll(filepath.Dir(shared), 0o700)
+	old := `{"permissions":{"allow":["Bash(ls)"]},"hooks":{"Stop":[{"matcher":"","hooks":[{"type":"command","command":"ANTHROPIC_API_KEY='sk-ant-fake' /x/capitulant-hook stop"}]}],"UserPromptSubmit":[{"matcher":"","hooks":[{"type":"command","command":"/x/capitulant-hook inject"}]}]}}`
+	os.WriteFile(shared, []byte(old), 0o644)
+
+	if _, _, err := mergeSettings(local, "/x/capitulant-hook"); err != nil {
+		t.Fatal(err)
+	}
+	removed, _, err := unmergeSettings(shared)
+	if err != nil || removed != 2 {
+		t.Fatalf("removed %d from the shared file, err %v; want 2", removed, err)
+	}
+	for _, p := range []string{shared, local} {
+		b, _ := os.ReadFile(p)
+		if strings.Contains(string(b), "sk-ant") || strings.Contains(string(b), "ANTHROPIC_API_KEY") {
+			t.Errorf("%s still carries a key:\n%s", p, b)
+		}
+	}
+	b, _ := os.ReadFile(shared)
+	if !strings.Contains(string(b), "Bash(ls)") {
+		t.Errorf("the shared file lost a setting that was not ours:\n%s", b)
+	}
+	b, _ = os.ReadFile(local)
+	if !strings.Contains(string(b), "/x/capitulant-hook stop") || !strings.Contains(string(b), "/x/capitulant-hook inject") {
+		t.Errorf("settings.local.json is missing the hooks:\n%s", b)
 	}
 }

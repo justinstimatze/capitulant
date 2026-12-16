@@ -2,6 +2,7 @@ package main
 
 import (
 	"encoding/json"
+	"github.com/justinstimatze/capitulant/hook/internal/apikey"
 	"os"
 
 	"github.com/justinstimatze/capitulant/hook/internal/classify"
@@ -35,9 +36,9 @@ func cmdStopWorker(args []string) {
 		return
 	}
 
-	apiKey := os.Getenv("ANTHROPIC_API_KEY")
-	if apiKey == "" {
-		logf("stop-worker", "ANTHROPIC_API_KEY unset, skipping classification")
+	apiKey, _, err := apikey.Lookup()
+	if err != nil {
+		logf("stop-worker", "no key (%s), skipping classification", err)
 		return
 	}
 

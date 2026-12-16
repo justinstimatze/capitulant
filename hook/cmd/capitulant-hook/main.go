@@ -44,12 +44,12 @@ usage:
   capitulant-hook stop                Stop hook: classify the turn that just ended (not run by hand)
   capitulant-hook stop-worker PATH    detached classify+notify worker spawned by stop (not run by hand)
   capitulant-hook inject              UserPromptSubmit hook: surface unacknowledged findings (not run by hand)
-  capitulant-hook install [--write]   print or apply the project-local settings.json wiring
-  capitulant-hook uninstall           remove capitulant's hooks from ./.claude/settings.json
+  capitulant-hook install [--write]   print or apply the wiring in ./.claude/settings.local.json
+  capitulant-hook uninstall           remove capitulant's hooks from ./.claude/settings{,.local}.json
   capitulant-hook bench -out FILE     score classify.Run against eval/seed_set.jsonl, write results to FILE
   capitulant-hook version             print version
 
-Requires ANTHROPIC_API_KEY in the environment for "stop" to actually classify anything;
+"stop" needs ANTHROPIC_API_KEY, from the environment or ~/.config/capitulant/.env;
 without it, "stop" logs and exits 0 rather than blocking the turn. "bench" also requires
 it and exits 1 immediately if unset, since every case it scores is a real API call.`)
 }
